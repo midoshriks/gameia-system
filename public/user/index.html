@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام الجمعيات — حسابي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap">
+  <style>
+    :root {
+      --primary: #1B4F72; --primary-light: #2E86C1;
+      --accent: #F39C12; --success: #1E8449;
+      --danger: #C0392B; --warning: #D68910;
+      --bg: #F0F4F8; --surface: #fff;
+      --text: #1A252F; --text-muted: #5D6D7E;
+      --border: #D5DBDB; --radius: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--text); direction:rtl; min-height:100vh; }
+    .app-header { background:linear-gradient(135deg,#154360 0%,#2E86C1 100%); color:#fff; padding:0 24px; height:65px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 16px rgba(0,0,0,0.2); }
+    .app-header .logo { display:flex; align-items:center; gap:12px; }
+    .logo-box { width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#154360; }
+    .logo-name { font-size:16px;font-weight:700; }
+    .user-chip { display:flex;align-items:center;gap:10px; }
+    .user-chip .avatar { width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px; }
+    .user-chip .uname { font-size:13px;font-weight:600; }
+    .logout-btn { background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:6px;padding:6px 14px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px; }
+    .logout-btn:hover { background:rgba(255,255,255,0.25); }
+    .nav-tabs { background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:4px; }
+    .tab { padding:14px 20px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-muted);border-bottom:3px solid transparent;transition:all 0.2s; }
+    .tab:hover { color:var(--primary-light); }
+    .tab.active { color:var(--primary-light);border-bottom-color:var(--primary-light); }
+    .content { padding:24px;max-width:900px;margin:0 auto; }
+    .card { background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:20px; }
+    .card-header { padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+    .card-title { font-size:15px;font-weight:700; }
+    .gameia-card { background:var(--surface);border-radius:14px;padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:16px;border-right:5px solid var(--primary-light);transition:transform 0.2s,box-shadow 0.2s;cursor:pointer; }
+    .gameia-card:hover { transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,0.12); }
+    .gameia-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px; }
+    .gameia-name { font-size:17px;font-weight:700; }
+    .gameia-type { font-size:12px;padding:3px 10px;border-radius:20px;background:#EBF5FB;color:#2471A3;font-weight:600; }
+    .progress-bar { height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:10px 0; }
+    .progress-fill { height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary-light),var(--success));transition:width 0.5s; }
+    .inst-table { width:100%;border-collapse:collapse;font-size:13px; }
+    .inst-table th { background:#F8FAFC;padding:10px 14px;text-align:right;font-weight:600;color:var(--text-muted);border-bottom:2px solid var(--border); }
+    .inst-table td { padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle; }
+    .inst-table tr:last-child td { border-bottom:none; }
+    .inst-table tr:hover { background:#FAFEFF; }
+    .badge { display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600; }
+    .badge-success { background:#EAFAF1;color:#1E8449; }
+    .badge-warning { background:#FEF9E7;color:#D68910; }
+    .badge-danger { background:#FDEDEC;color:#C0392B; }
+    .badge-info { background:#EBF5FB;color:#2471A3; }
+    .stats-row { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px; }
+    .stat-mini { text-align:center;padding:12px;background:var(--bg);border-radius:10px; }
+    .stat-mini .val { font-size:20px;font-weight:900; }
+    .stat-mini .lbl { font-size:11px;color:var(--text-muted);margin-top:2px; }
+    .login-wrap { min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#154360,#2E86C1); }
+    .login-box { background:#fff;border-radius:20px;padding:44px 36px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,0.3); }
+    .login-box h1 { font-size:22px;font-weight:800;text-align:center;margin-bottom:6px; }
+    .login-box p { text-align:center;color:var(--text-muted);font-size:13px;margin-bottom:28px; }
+    .form-group { margin-bottom:14px; }
+    .form-label { display:block;font-size:13px;font-weight:600;margin-bottom:5px; }
+    .form-control { width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Cairo',sans-serif;font-size:14px;direction:rtl; }
+    .form-control:focus { outline:none;border-color:var(--primary-light); }
+    .btn { display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:14px;font-weight:600;transition:all 0.2s; }
+    .btn-primary { background:var(--primary-light);color:#fff;width:100%;justify-content:center;padding:14px; }
+    .btn-primary:hover { background:var(--primary); }
+    .empty { text-align:center;padding:48px 20px;color:var(--text-muted); }
+    .empty .ei { font-size:48px;margin-bottom:12px; }
+    #toasts { position:fixed;bottom:20px;left:20px;z-index:999;display:flex;flex-direction:column;gap:8px; }
+    .toast { padding:12px 18px;border-radius:10px;color:#fff;font-weight:600;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,0.2);animation:tin .3s; }
+    .toast.s { background:#1E8449; } .toast.e { background:#C0392B; }
+    @keyframes tin { from{transform:translateX(-100%);opacity:0} to{transform:translateX(0);opacity:1} }
+    .spin { width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--primary-light);border-radius:50%;animation:sp .7s linear infinite; }
+    @keyframes sp { to{transform:rotate(360deg)} }
+    .loading { display:flex;align-items:center;justify-content:center;padding:40px;gap:12px;color:var(--text-muted); }
+    .my-turn-row { background:#FFFDE7!important; }
+    .my-turn-badge { background:#F39C12;color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700; }
+    @media(max-width:600px) { .stats-row { grid-template-columns:1fr; } .content { padding:16px; } }
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="login-wrap" class="login-wrap">
+  <div class="login-box">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="width:56px;height:56px;background:#154360;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#F39C12;">ج</div>
+      <h1 style="margin-top:12px;">نظام الجمعيات</h1>
+      <p>سجل الدخول لعرض جمعياتك</p>
+    </div>
+
+    <div id="login-err" style="display:none;background:#FDEDEC;color:#C0392B;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;"></div>
+
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input type="tel" id="l-phone" class="form-control" placeholder="01xxxxxxxxx">
+    </div>
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <input type="password" id="l-pass" class="form-control" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="login-btn" onclick="doLogin()">🔐 تسجيل الدخول</button>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app-wrap" style="display:none;min-height:100vh;">
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-box">ج</div>
+      <span class="logo-name">نظام الجمعيات</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="user-chip">
+        <div class="avatar" id="u-avatar">م</div>
+        <span class="uname" id="u-name">...</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <div class="tab active" data-tab="gameiaat" onclick="switchTab('gameiaat', this)">🏦 جمعياتي</div>
+    <div class="tab" data-tab="installments" onclick="switchTab('installments', this)">💰 أقساطي</div>
+  </div>
+
+  <div class="content">
+    <div id="tab-gameiaat">
+      <div id="gameiaat-content" class="loading"><div class="spin"></div> جاري التحميل...</div>
+    </div>
+    <div id="tab-installments" style="display:none;">
+      <div id="installments-content" class="loading"><div class="spin"></div> جاري التحميل...</div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('user_token');
+let me = JSON.parse(localStorage.getItem('user_me') || 'null');
+
+const apiFetch = async (method, path, body=null) => {
+  const opts = { method, headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${API}${path}`, opts);
+  if (res.status === 401) { logout(); return null; }
+  return res.json();
+};
+
+const fmt = {
+  money: n => Number(n||0).toLocaleString('ar-EG') + ' ج.م',
+  date: d => d ? new Date(d).toLocaleDateString('ar-EG', {day:'numeric',month:'long',year:'numeric'}) : '-',
+  month: m => {
+    if (!m) return '-';
+    const [y, mo] = m.split('-');
+    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    return `${months[parseInt(mo)-1]} ${y}`;
+  },
+  initials: n => n ? n.split(' ').map(w=>w[0]).join('').slice(0,2) : '?'
+};
+
+async function doLogin() {
+  const phone = document.getElementById('l-phone').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const err   = document.getElementById('login-err');
+  const btn   = document.getElementById('login-btn');
+
+  err.style.display = 'none';
+  if (!phone || !pass) { err.textContent='يرجى ملء جميع الحقول'; err.style.display='block'; return; }
+
+  btn.disabled=true; btn.textContent='⏳ جاري التحقق...';
+
+  try {
+    const res  = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ phone, password: pass })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      err.textContent=data.message; err.style.display='block';
+      btn.disabled=false; btn.textContent='🔐 تسجيل الدخول';
+      return;
+    }
+
+    token = data.data.token;
+    me    = data.data.user;
+    localStorage.setItem('user_token', token);
+    localStorage.setItem('user_me', JSON.stringify(me));
+    initApp();
+  } catch(e) {
+    err.textContent='خطأ في الاتصال'; err.style.display='block';
+    btn.disabled=false; btn.textContent='🔐 تسجيل الدخول';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('user_token');
+  localStorage.removeItem('user_me');
+  window.location.reload();
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-gameiaat').style.display    = tab === 'gameiaat'    ? 'block' : 'none';
+  document.getElementById('tab-installments').style.display = tab === 'installments' ? 'block' : 'none';
+  if (tab === 'installments') loadAllInstallments();
+}
+
+async function loadGameiaat() {
+  const data = await apiFetch('GET', '/gameiaat?limit=50');
+  const el = document.getElementById('gameiaat-content');
+  if (!data?.success || !data.data.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">🏦</div><p>أنت لست عضوًا في أي جمعية بعد</p><small style="color:var(--text-muted)">تواصل مع الأدمن لإضافتك</small></div>`;
+    return;
+  }
+  el.innerHTML = data.data.map(g => {
+    const progress = g.members_count ? Math.round((g.members_count / g.max_members) * 100) : 0;
+    return `
+      <div class="gameia-card" onclick="loadGameiaDetail(${g.id}, '${g.name}')">
+        <div class="gameia-header">
+          <div>
+            <div class="gameia-name">${g.name}</div>
+            ${g.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${g.description}</div>` : ''}
+          </div>
+          <span class="gameia-type">${g.type === 'traditional' ? '🔄 تقليدية' : '📦 تقسيط'}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div style="text-align:center;background:var(--bg);border-radius:8px;padding:10px;">
+            <div style="font-size:18px;font-weight:900;color:var(--primary-light);">${fmt.money(g.monthly_amount)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">قسطي/شهر</div>
+          </div>
+          <div style="text-align:center;background:var(--bg);border-radius:8px;padding:10px;">
+            <div style="font-size:18px;font-weight:900;color:var(--success);">${fmt.money(g.total_amount)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">هأخد لما ييجي دوري</div>
+          </div>
+          <div style="text-align:center;background:var(--bg);border-radius:8px;padding:10px;">
+            <div style="font-size:18px;font-weight:900;color:var(--accent);">${g.duration_months} شهر</div>
+            <div style="font-size:11px;color:var(--text-muted);">مدة الجمعية</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">الأعضاء: ${g.members_count || 0} / ${g.max_members}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:8px;">
+          <span>📅 بدأت ${fmt.date(g.start_date)}</span>
+          <span style="color:var(--primary-light);font-weight:600;">اضغط للتفاصيل ←</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function loadGameiaDetail(gameiaId, name) {
+  const el = document.getElementById('gameiaat-content');
+  el.innerHTML = `<div class="loading"><div class="spin"></div> جاري التحميل...</div>`;
+  const data = await apiFetch('GET', `/gameiaat/${gameiaId}`);
+  if (!data?.success) { el.innerHTML='<p style="color:red;">حدث خطأ</p>'; return; }
+  const gameia = data.data;
+  const myMembership = gameia.members.find(m => m.user_id === me.id);
+  if (!myMembership) { loadGameiaat(); return; }
+  const pmts = await apiFetch('GET', `/payments/member/${myMembership.membership_id}`);
+  const payments = pmts?.data?.payments || [];
+  const summary  = pmts?.data?.summary  || {};
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const myTurnDate   = myMembership.turn_month ? myMembership.turn_month.slice(0,7) : '';
+  const willReceiveSoon = myTurnDate >= currentMonth;
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <button onclick="loadGameiaat()" style="background:none;border:none;cursor:pointer;font-size:22px;">→</button>
+      <div>
+        <h2 style="font-size:18px;font-weight:800;">${gameia.name}</h2>
+        <p style="font-size:13px;color:var(--text-muted);">دوري: الشهر ${myMembership.turn_number} — ${fmt.date(myMembership.turn_month)}</p>
+      </div>
+      ${willReceiveSoon ? `<span style="background:#E8F8F5;color:#1E8449;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-right:auto;">🎉 قريباً ستأخذ ${fmt.money(myMembership.amount_to_receive)}</span>` : ''}
+    </div>
+    <div class="stats-row">
+      <div class="stat-mini"><div class="val" style="color:var(--success);">${fmt.money(summary.total_paid_amount)}</div><div class="lbl">إجمالي ما دفعته (${summary.paid} قسط)</div></div>
+      <div class="stat-mini"><div class="val" style="color:var(--danger);">${fmt.money(summary.total_remaining)}</div><div class="lbl">المتبقي عليك</div></div>
+      <div class="stat-mini"><div class="val" style="color:var(--accent);">${fmt.money(myMembership.amount_to_receive)}</div><div class="lbl">هأخد لما ييجي دوري</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📋 تفاصيل أقساطي</span>
+        <span style="font-size:12px;color:var(--text-muted);">${summary.paid} مدفوع / ${summary.total_months} إجمالي</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="inst-table">
+          <thead><tr><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الدفع</th></tr></thead>
+          <tbody>
+            ${payments.map(p => `
+              <tr class="${p.month_year === myTurnDate ? 'my-turn-row' : ''}">
+                <td>${fmt.month(p.month_year)} ${p.month_year === myTurnDate ? '<span class="my-turn-badge">دوري! 🎉</span>' : ''}</td>
+                <td style="font-weight:700;">${fmt.money(p.amount_paid)}</td>
+                <td>${p.status === 'paid' ? '<span class="badge badge-success">✅ مدفوع</span>' : p.status === 'late' ? '<span class="badge badge-danger">⚠️ متأخر</span>' : '<span class="badge badge-warning">⏳ معلق</span>'}</td>
+                <td style="font-size:12px;color:var(--text-muted);">${p.paid_date ? fmt.date(p.paid_date) : '-'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+async function loadAllInstallments() {
+  const el = document.getElementById('installments-content');
+  el.innerHTML = `<div class="loading"><div class="spin"></div> جاري التحميل...</div>`;
+  const data = await apiFetch('GET', '/gameiaat?limit=50');
+  if (!data?.success || !data.data.length) {
+    el.innerHTML = `<div class="empty"><div class="ei">💰</div><p>لا توجد أقساط بعد</p></div>`;
+    return;
+  }
+  const currentMonth = new Date().toISOString().slice(0,7);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-header"><span class="card-title">💰 كل أقساطي هذا الشهر</span><span class="badge badge-info">${fmt.month(currentMonth)}</span></div>
+      <div id="this-month-pmts" class="loading"><div class="spin"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 ملخص كل جمعياتي</span></div>
+      <div id="all-summary">
+        ${data.data.map(g => `
+          <div style="padding:16px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="loadGameiaDetail(${g.id}, '${g.name}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><div style="font-weight:700;font-size:14px;">${g.name}</div><div style="font-size:12px;color:var(--text-muted);">قسطي: ${fmt.money(g.monthly_amount)} / شهر</div></div>
+              <span style="color:var(--primary-light);font-size:12px;">التفاصيل ←</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  const details = await Promise.all(data.data.map(g => apiFetch('GET', `/gameiaat/${g.id}`)));
+  const thisMonthPayments = [];
+  details.forEach(d => {
+    if (!d?.success) return;
+    const myM = d.data.members.find(m => m.user_id === me.id);
+    if (myM) thisMonthPayments.push({ gameia: d.data.name, membership: myM });
+  });
+
+  if (!thisMonthPayments.length) {
+    document.getElementById('this-month-pmts').innerHTML = `<div class="empty" style="padding:24px;"><p>لا توجد أقساط هذا الشهر</p></div>`;
+    return;
+  }
+
+  const pmtResults = await Promise.all(thisMonthPayments.map(m => apiFetch('GET', `/payments/member/${m.membership.membership_id}`)));
+  const rows = [];
+  pmtResults.forEach((result, i) => {
+    if (!result?.success) return;
+    const thisMonth = result.data.payments.find(p => p.month_year === currentMonth);
+    if (thisMonth) rows.push({ gameia: thisMonthPayments[i].gameia, payment: thisMonth });
+  });
+
+  document.getElementById('this-month-pmts').innerHTML = rows.length ? `
+    <table class="inst-table">
+      <thead><tr><th>الجمعية</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الدفع</th></tr></thead>
+      <tbody>${rows.map(r => `
+        <tr>
+          <td style="font-weight:600;">${r.gameia}</td>
+          <td style="font-weight:700;">${fmt.money(r.payment.amount_paid)}</td>
+          <td>${r.payment.status === 'paid' ? '<span class="badge badge-success">✅ مدفوع</span>' : r.payment.status === 'late' ? '<span class="badge badge-danger">⚠️ متأخر</span>' : '<span class="badge badge-warning">⏳ معلق</span>'}</td>
+          <td style="font-size:12px;">${r.payment.paid_date ? fmt.date(r.payment.paid_date) : 'لم يُدفع بعد'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : `<div class="empty" style="padding:24px;"><p>لا توجد بيانات لهذا الشهر</p></div>`;
+}
+
+function initApp() {
+  document.getElementById('login-wrap').style.display = 'none';
+  document.getElementById('app-wrap').style.display   = 'block';
+  document.getElementById('u-name').textContent   = me.name;
+  document.getElementById('u-avatar').textContent = fmt.initials(me.name);
+  loadGameiaat();
+}
+
+// Boot
+if (token && me) {
+  initApp();
+} else {
+  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('app-wrap').style.display   = 'none';
+  document.getElementById('l-phone').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('l-pass').addEventListener('keydown',  e => { if(e.key==='Enter') doLogin(); });
+}
+</script>
+</body>
+</html>

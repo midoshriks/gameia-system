@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة الجمعيات — لوحة الأدمن</title>
+  <link rel="stylesheet" href="/admin/css/style.css">
+  <style>
+    #login-page { display: none; }
+    #admin-app  { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ===== Login Page ===== -->
+<div id="login-page" class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">ج</div>
+      <h1>نظام الجمعيات</h1>
+      <p>تسجيل دخول الأدمن</p>
+    </div>
+
+    <div id="login-error" class="alert alert-danger" style="display:none;"></div>
+
+    <div class="form-group">
+      <label class="form-label">رقم الهاتف</label>
+      <input type="tel" id="login-phone" class="form-control" placeholder="01xxxxxxxxx">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">كلمة المرور</label>
+      <input type="password" id="login-password" class="form-control" placeholder="••••••••">
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;" onclick="doLogin()">
+      🔐 تسجيل الدخول
+    </button>
+
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text-muted);">
+      بيانات افتراضية: 01000000000 / password
+    </p>
+  </div>
+</div>
+
+<!-- ===== Admin App ===== -->
+<div id="admin-app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">ج</div>
+      <div>
+        <div class="logo-text">نظام الجمعيات</div>
+        <div class="logo-sub">لوحة الإدارة</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">الرئيسية</div>
+      <a class="nav-item" data-route="dashboard">
+        <span class="icon">📊</span> لوحة التحكم
+      </a>
+
+      <div class="nav-section-title">إدارة</div>
+      <a class="nav-item" data-route="gameiaat">
+        <span class="icon">🏦</span> الجمعيات
+      </a>
+      <a class="nav-item" data-route="payments">
+        <span class="icon">💰</span> المدفوعات والقبض
+      </a>
+      <a class="nav-item" data-route="late-payments">
+        <span class="icon">⚠️</span> المتأخرات
+      </a>
+
+      <div class="nav-section-title">إعدادات</div>
+      <a class="nav-item" data-route="users">
+        <span class="icon">👥</span> المستخدمين
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">أ</div>
+        <div>
+          <div class="user-name" id="user-name-display">...</div>
+          <div class="user-role" id="user-role-display">...</div>
+        </div>
+      </div>
+      <button id="logout-btn" class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;justify-content:center;">
+        🚪 تسجيل خروج
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="header">
+      <span class="header-title" id="page-title">لوحة التحكم</span>
+      <div class="header-actions">
+        <span style="font-size:13px;color:var(--text-muted);" id="header-date"></span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div id="page-content">
+        <div class="loading-state"><div class="spinner"></div> جاري التحميل...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Confirm Dialog -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <span class="modal-title">⚠️ تأكيد العملية</span>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:15px;line-height:1.7;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="Modal.closeAll()">إلغاء</button>
+      <button class="btn btn-danger" id="confirm-ok">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="/admin/js/app.js"></script>
+<script src="/admin/js/pages/dashboard.js"></script>
+<script src="/admin/js/pages/gameiaat.js"></script>
+<script src="/admin/js/pages/payments.js"></script>
+<script src="/admin/js/pages/users.js"></script>
+
+<script>
+// ===== Login Logic =====
+async function doLogin() {
+  const phone    = document.getElementById('login-phone').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  const btn      = document.querySelector('#login-page .btn-primary');
+
+  errEl.style.display = 'none';
+
+  if (!phone || !password) {
+    errEl.textContent    = 'يرجى ملء جميع الحقول';
+    errEl.style.display  = 'flex';
+    return;
+  }
+
+  btn.disabled    = true;
+  btn.textContent = '⏳ جاري التحقق...';
+
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, password })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      errEl.textContent   = data.message;
+      errEl.style.display = 'flex';
+      btn.disabled        = false;
+      btn.innerHTML       = '🔐 تسجيل الدخول';
+      return;
+    }
+
+    if (!['admin', 'super_admin'].includes(data.data.user.role)) {
+      errEl.textContent   = 'هذه الصفحة مخصصة للأدمن فقط';
+      errEl.style.display = 'flex';
+      btn.disabled        = false;
+      btn.innerHTML       = '🔐 تسجيل الدخول';
+      return;
+    }
+
+    Auth.setSession(data.data.token, data.data.user);
+    window.location.reload();
+
+  } catch (err) {
+    errEl.textContent   = 'خطأ في الاتصال بالخادم';
+    errEl.style.display = 'flex';
+    btn.disabled        = false;
+    btn.innerHTML       = '🔐 تسجيل الدخول';
+  }
+}
+
+// ===== Boot: قرر أيه اللي يتشاف =====
+(function boot() {
+  const loginPage = document.getElementById('login-page');
+  const adminApp  = document.getElementById('admin-app');
+
+  if (Auth.isLoggedIn() && Auth.isAdmin()) {
+    // مسجل دخول → أظهر التطبيق واستدعي init
+    adminApp.style.display = 'flex';
+
+    const dateEl = document.getElementById('header-date');
+    if (dateEl) {
+      dateEl.textContent = new Date().toLocaleDateString('ar-EG', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+
+    // استدعي init الـ admin app
+    initAdminApp();
+
+  } else {
+    // مش مسجل أو مش admin → أظهر الـ login
+    Auth.clearSession();
+    loginPage.style.display = 'flex';
+
+    document.getElementById('login-phone').addEventListener('keydown',    e => { if (e.key === 'Enter') doLogin(); });
+    document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  }
+})();
+</script>
+</body>
+</html>
